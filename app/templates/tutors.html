@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Tutors — TutorBook</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --accent: #e94560;
+            --light: #f8f9fa;
+            --muted: #6c757d;
+            --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --danger: #dc3545;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'DM Sans', sans-serif; 
+            background: var(--light); 
+            color: var(--primary);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* NAVBAR PREMIUM */
+        nav {
+            background: rgba(26, 26, 46, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .nav-logo { font-family: 'Playfair Display', serif; color: white; font-size: 1.6rem; text-decoration: none; font-weight: 700; }
+        .nav-logo span { color: var(--accent); }
+        .nav-links { display: flex; align-items: center; }
+        .nav-links a { color: rgba(255, 255, 255, 0.8); text-decoration: none; margin-left: 2.2rem; font-size: 0.95rem; font-weight: 500; transition: var(--transition); }
+        .nav-links a:hover { color: var(--accent); }
+        .nav-links a.active { color: var(--accent); font-weight: 700; }
+        .nav-links .btn-nav { background: var(--accent); color: white; padding: 0.6rem 1.5rem; border-radius: 50px; box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3); text-decoration: none; }
+        
+        /* CONFIGURATION DU DROP DOWN MENU PREMIUM */
+        .user-dropdown .dropdown-toggle {
+            background: rgba(255, 255, 255, 0.08);
+            color: white !important;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-left: 2.2rem;
+        }
+
+        .user-dropdown .dropdown-toggle:hover, .user-dropdown .dropdown-toggle:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent);
+        }
+
+        .user-dropdown .dropdown-menu {
+            background: #161623;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            margin-top: 0.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            padding: 0.5rem 0;
+            overflow: hidden;
+            min-width: 160px;
+        }
+
+        .user-dropdown .dropdown-role-text {
+            color: rgba(255, 255, 255, 0.6) !important;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 0.5rem 1.2rem;
+            display: block;
+        }
+
+        .user-dropdown .dropdown-item {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            padding: 0.7rem 1.2rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-dropdown .dropdown-item:hover { background: var(--accent) !important; color: white !important; }
+        .user-dropdown .dropdown-divider { border-top: 1px solid rgba(255, 255, 255, 0.08); margin: 0.4rem 0; }
+        
+        /* HEADER DE LA PAGE */
+        .page-header { background: linear-gradient(135deg, #1a1a2e 0%, #161623 100%); padding: 4rem 3rem 5rem; text-align: center; }
+        .page-header h1 { font-family: 'Playfair Display', serif; color: white; font-size: 3rem; font-weight: 700; }
+        .page-header p { color: rgba(255,255,255,0.6); margin-top: 0.75rem; font-size: 1.1rem; }
+        
+        /* LAYOUT & COMPOSANTS */
+        .main-content { padding: 4rem 2rem; max-width: 1200px; margin: 0 auto; flex: 1; width: 100%; }
+        .section-card { background: white; border-radius: 20px; padding: 2.5rem; margin-bottom: 2.5rem; border: 1px solid rgba(0, 0, 0, 0.03); box-shadow: var(--card-shadow); }
+        .section-card h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 1.8rem; display: flex; align-items: center; gap: 0.75rem; }
+        .section-card h3 i { color: var(--accent); }
+        
+        /* GRIDS DES CARTES ÉLARGIES */
+        #tutorList { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 2rem; padding: 0; }
+        #tutorList li { 
+            background: white; border-radius: 20px; padding: 2rem; 
+            border: 1px solid rgba(0, 0, 0, 0.05); display: flex; flex-direction: column; 
+            justify-content: space-between; gap: 1.5rem; transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+        }
+        #tutorList li:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(26, 26, 46, 0.08); border-color: rgba(233, 69, 96, 0.2); }
+        .tutor-info { display: flex; gap: 1.2rem; font-weight: 500; }
+        .tutor-info::before { content: '👤'; font-size: 2rem; background: rgba(233, 69, 96, 0.06); padding: 0.8rem; border-radius: 16px; height: fit-content; }
+        
+        .tutor-name { font-size: 1.4rem; font-weight: 700; color: var(--primary); margin-bottom: 0.2rem; }
+        .tutor-subject { color: var(--muted); font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .tutor-desc { margin-top: 0.8rem; color: #555; font-size: 0.95rem; line-height: 1.6; font-weight: 400; }
+        .tutor-price { font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-top: 0.5rem; display: block; }
+
+        .btn-book-now { background: var(--primary); color: white; border: none; border-radius: 50px; padding: 0.7rem 1.5rem; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: var(--transition); width: 100%; text-align: center; }
+        .btn-book-now:hover { background: var(--accent); box-shadow: 0 5px 15px rgba(233, 69, 96, 0.3); }
+        
+        /* CHAMPS & SYSTEME DE ERREURS ROUGES */
+        .form-group-custom { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+        
+        input, select { width: 100%; padding: 1rem 1.2rem; border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; font-family: 'DM Sans', sans-serif; background: var(--light); transition: var(--transition); outline: none; -webkit-appearance: none; -moz-appearance: none; appearance: none; }
+        input:focus, select:focus { border-color: var(--primary); background: white; }
+        
+        /* Design flèche personnalisée pour le select Bootstrap-style */
+        .select-wrapper { position: relative; }
+        .select-wrapper::after { content: '▼'; font-size: 0.75rem; color: var(--muted); position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
+
+        input.is-invalid, select.is-invalid { border-color: var(--danger) !important; background-color: #fff5f5; }
+        input.is-invalid:focus, select.is-invalid:focus { box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.15); }
+        .error-message { color: var(--danger); font-size: 0.8rem; font-weight: 500; display: none; padding-left: 0.2rem; }
+
+        .btn-primary { padding: 1rem 2.5rem; border: none; border-radius: 50px; font-weight: 700; background: var(--accent); color: white; box-shadow: 0 5px 15px rgba(233, 69, 96, 0.3); transition: var(--transition); }
+        .btn-primary:hover { background: #c73652; transform: translateY(-2px); }
+        
+        .alert { padding: 1rem 1.2rem; border-radius: 12px; font-size: 0.95rem; font-weight: 500; margin-top: 1.5rem; display: none; }
+        .alert-success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        .alert-error { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+        /* S'assure que le select et l'input date ont la même apparence */
+        input[type="date"], 
+        select#time { 
+            height: 52px; /* Hauteur harmonisée */
+            padding: 0 1.2rem;
+            line-height: 52px;
+            width: 100%;
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--light);
+        }
+
+        /* Suppression des styles par défaut de Bootstrap sur le select si nécessaire */
+        .form-select {
+            background-image: none !important; /* Retire la flèche par défaut de Bootstrap */
+        }
+
+        footer { background: #0f0f1a; color: rgba(255, 255, 255, 0.4); text-align: center; padding: 2.5rem 2rem; font-size: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.03); width: 100%; }
+        footer span { color: var(--accent); font-weight: 500; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="{{ url_for('main.home') }}" class="nav-logo">Tutor<span>Book</span></a>
+        <div class="nav-links">
+            
+            {% if session.get('user') %}
+                {% if session['user'].get('role') == 'admin' %}
+                    <a href="{{ url_for('admin.get_admin_page') }}">Tutors Management</a>
+                    <a href="{{ url_for('booking.admin_dashboard') }}">Bookings Dashboard</a>
+                
+                {% else %}
+                    <a href="{{ url_for('tutor.get_tutors_page') }}"class="active">Tutors</a>
+                    <a href="{{ url_for('booking.get_bookings_page') }}" >Book</a>
+                    <a href="{{ url_for('booking.get_my_bookings_page') }}">My Bookings</a>
+                    <a href="{{ url_for('admin.get_admin_page') }}">Payment</a>
+                    <a href="#about">About Us</a>
+                    <a href="#contact">Contact Us</a>
+                {% endif %}
+
+                <div class="dropdown user-dropdown">
+                    <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i> {{ session['user']['name'] }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><span class="dropdown-role-text">ROLE: {{ session['user']['role']|upper }}</span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                    </ul>
+                </div>
+
+            {% else %}
+                <a href="{{ url_for('admin.get_admin_page') }}"class="active">Tutors</a>
+                <a href="{{ url_for('booking.get_bookings_page') }}">Book</a>
+                <a href="{{ url_for('main.home') }}#about">About Us</a>
+                <a href="{{ url_for('main.home') }}#contact">Contact Us</a>
+                
+                <a href="{{ url_for('auth.show_register') }}" class="btn-nav" style="background: transparent; border: 1px solid var(--accent); color: white; margin-left: 2.2rem; box-shadow: none;">
+                    Register
+                </a>
+                <a href="{{ url_for('auth.show_login') }}" class="btn-nav" style="margin-left: 0.8rem;">
+                    Login
+                </a>
+            {% endif %}
+            
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1>Available Tutors</h1>
+        <p>Find the perfect instructor and schedule your next progressive session instantly.</p>
+    </div>
+
+    <div class="main-content">
+        <div class="section-card">
+            <h3><i class="bi bi-people-fill"></i> Our Fleet of Experts</h3>
+            <ul id="tutorList"></ul>
+        </div>
+
+        <div class="section-card">
+            <h3><i class="bi bi-calendar-plus-fill"></i> Request a Session</h3>
+            <div class="form-row">
+                <div class="form-group-custom">
+                    <input id="student_name" placeholder="Your Name" value="{% if session.get('user') %}{{ session['user']['name'] }}{% endif %}">
+                    <span class="error-message" id="err_student_name">This field is required.</span>
+                </div>
+                <div class="form-group-custom">
+                    <input id="tutor_id" placeholder="Tutor ID (e.g. 6)">
+                    <span class="error-message" id="err_tutor_id">Please select a tutor.</span>
+                </div>
+                <div class="form-group-custom">
+                    <input id="date" type="date">
+                    <span class="error-message" id="err_date">Please select a valid date.</span>
+                </div>
+                
+              <div class="form-group-custom">
+    <div class="select-wrapper">
+        <select id="time" class="form-select">
+            <option value="" disabled selected>Select Time</option>
+            </select>
+    </div>
+    <span class="error-message" id="err_time">Please specify a time slot.</span>
+</div>
+
+                <script>
+                    document.addEventListener("DOMContentLoaded", function() {
+                        const timeSelect = document.getElementById('time');
+                        for (let h = 9; h <= 20; h++) {
+                            let hour = h.toString().padStart(2, '0');
+                            ['00', '15', '30', '45'].forEach(min => {
+                                if (h === 20 && min !== '00') return;
+                                let option = document.createElement('option');
+                                option.value = `${hour}:${min}`;
+                                option.textContent = `${hour}:${min}`;
+                                timeSelect.appendChild(option);
+                            });
+                        }
+                    });
+                </script>
+            </div>
+            <button class="btn btn-primary" onclick="validateAndBook()">
+                <i class="bi bi-check2-circle"></i> Confirm Booking Entry
+            </button>
+            <div id="bookingAlert" class="alert"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 <span>TutorBook</span> — Engineered with Flask & ❤️</p>
+    </footer>
+
+    <script>
+    const isUserLoggedIn = ("{{ 'true' if session.get('user') else 'false' }}").trim() === "true";
+
+    document.addEventListener("DOMContentLoaded", function() {
+        loadTutors();
+        
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date').setAttribute('min', today);
+
+        const inputs = ['student_name', 'tutor_id', 'date', 'time'];
+        inputs.forEach(id => {
+            document.getElementById(id).addEventListener('change', function() {
+                this.classList.remove('is-invalid');
+                document.getElementById('err_' + id).style.display = 'none';
+            });
+            document.getElementById(id).addEventListener('input', function() {
+                this.classList.remove('is-invalid');
+                document.getElementById('err_' + id).style.display = 'none';
+            });
+        });
+    });
+
+    function loadTutors() {
+        fetch("http://127.0.0.1:5000/api/tutors")
+            .then(response => response.json())
+            .then(data => {
+                let list = document.getElementById("tutorList");
+                list.innerHTML = "";
+                data.forEach(tutor => {
+                    let li = document.createElement("li");
+                    let descriptionActive = tutor[4] ? tutor[4] : `Experienced specialist in ${tutor[2]}. Offers structured custom sessions tailored for advanced projects and university curriculum reinforcement.`;
+
+                    let info = document.createElement("span");
+                    info.className = "tutor-info";
+                    info.innerHTML = `
+                        <div>
+                            <div class="tutor-name">${tutor[1]} <span class="text-muted" style="font-size:0.8rem; font-weight:400;">(ID: #${tutor[0]})</span></div>
+                            <div class="tutor-subject">${tutor[2]}</div>
+                            <div class="tutor-desc">${descriptionActive}</div>
+                            <span class="tutor-price">$${tutor[3]}/hr</span>
+                        </div>
+                    `;
+                    
+                    let btn = document.createElement("button");
+                    btn.className = "btn-book-now";
+                    btn.textContent = "Select Tutor";
+                    btn.onclick = () => {
+                        document.getElementById("tutor_id").value = tutor[0];
+                        document.getElementById("tutor_id").classList.remove('is-invalid');
+                        document.getElementById('err_tutor_id').style.display = 'none';
+                        document.getElementById("student_name").focus();
+                    };
+
+                    li.appendChild(info);
+                    li.appendChild(btn);
+                    list.appendChild(li);
+                });
+            });
+    }
+
+    function validateAndBook() {
+        let alertBox = document.getElementById("bookingAlert");
+        alertBox.style.display = "none";
+        alertBox.textContent = "";
+
+        const fields = ['student_name', 'tutor_id', 'date', 'time'];
+        let isFormValid = true;
+
+        fields.forEach(id => {
+            const input = document.getElementById(id);
+            const errorSpan = document.getElementById('err_' + id);
+
+            if (!input.value.trim()) {
+                input.classList.add('is-invalid');
+                errorSpan.textContent = "This field is required.";
+                errorSpan.style.display = 'block';
+                isFormValid = false;
+            } else {
+                input.classList.remove('is-invalid');
+                errorSpan.style.display = 'none';
+            }
+        });
+
+        if (isFormValid) {
+            const dateInput = document.getElementById('date');
+            const dateErrorSpan = document.getElementById('err_date');
+            
+            const selectedDate = new Date(dateInput.value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            selectedDate.setHours(0, 0, 0, 0);
+
+            if (selectedDate < today) {
+                dateInput.classList.add('is-invalid');
+                dateErrorSpan.textContent = "You cannot pick a date that has already passed.";
+                dateErrorSpan.style.display = 'block';
+                isFormValid = false;
+            }
+        }
+
+        if (!isFormValid) {
+            return;
+        }
+
+        if (!isUserLoggedIn) {
+            alertBox.style.display = "block";
+            alertBox.className = ""; 
+            alertBox.style.color = "var(--danger)"; 
+            alertBox.style.fontWeight = "500";
+            alertBox.style.marginTop = "1rem";
+            alertBox.textContent = "You must be logged in before confirming a session booking. Redirecting to login page...";
+            
+            setTimeout(() => {
+                window.location.href = "{{ url_for('auth.show_login') }}";
+            }, 2500);
+            return; 
+        }
+
+        bookTutor();
+    }
+
+    function bookTutor() {
+        fetch("http://127.0.0.1:5000/book", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                student_name: document.getElementById("student_name").value,
+                tutor_id: document.getElementById("tutor_id").value,
+                date: document.getElementById("date").value,
+                time: document.getElementById("time").value
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            let alert = document.getElementById("bookingAlert");
+            alert.style.display = "block";
+            if (data.message) {
+                alert.className = "alert alert-success";
+                alert.innerHTML = '<i class="bi bi-check-circle-fill"></i> ' + data.message;
+                ['student_name', 'tutor_id', 'date', 'time'].forEach(id => {
+                    if(id !== 'student_name' || !isUserLoggedIn) {
+                        document.getElementById(id).value = "";
+                    }
+                });
+            } else {
+                alert.className = "alert alert-error";
+                alert.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> ' + (data.error || "Something went wrong");
+            }
+        });
+    }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

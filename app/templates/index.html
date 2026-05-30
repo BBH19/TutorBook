@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TutorBook — Find Your Perfect Tutor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --accent: #e94560;
+            --light: #f8f9fa;
+            --muted: #6c757d;
+            --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --danger: #dc3545;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--light);
+            color: var(--primary);
+            overflow-x: hidden;
+        }
+
+        /* NAVBAR PREMIUM (Glassmorphism effect) */
+        nav {
+            background: rgba(26, 26, 46, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            color: white;
+            font-size: 1.6rem;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .nav-logo span { color: var(--accent); }
+        .nav-links { display: flex; align-items: center; }
+        .nav-links a { color: rgba(255, 255, 255, 0.8); text-decoration: none; margin-left: 2.2rem; font-size: 0.95rem; font-weight: 500; transition: var(--transition); }
+        .nav-links a:hover { color: var(--accent); }
+
+        .nav-links .btn-nav {
+            background: var(--accent);
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .nav-links .btn-nav:hover {
+            background: #fff;
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        /* DROP DOWN MENU CORRIGÉ */
+        .user-dropdown .dropdown-toggle {
+            background: rgba(255, 255, 255, 0.08);
+            color: white !important;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-left: 2.2rem;
+        }
+
+        .user-dropdown .dropdown-menu {
+            background: #161623;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            margin-top: 0.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            padding: 0.5rem 0;
+            overflow: hidden;
+            min-width: 160px;
+        }
+
+        .user-dropdown .dropdown-role-text {
+            color: rgba(255, 255, 255, 0.6) !important;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 0.5rem 1.2rem;
+            display: block;
+        }
+
+        .user-dropdown .dropdown-item {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            padding: 0.7rem 1.2rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-dropdown .dropdown-item:hover { background: var(--accent) !important; color: white !important; }
+        .user-dropdown .dropdown-divider { border-top: 1px solid rgba(255, 255, 255, 0.08); margin: 0.4rem 0; }
+
+        /* HERO SECTION */
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #161623 100%);
+            position: relative;
+            overflow: hidden;
+            padding: 5rem 2rem 8rem 2rem;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(233,69,96,0.25) 0%, transparent 70%);
+            top: -150px;
+            right: -100px;
+            border-radius: 50%;
+        }
+
+        .hero-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            z-index: 2;
+            gap: 4rem;
+        }
+
+        .hero-content {
+            flex: 1;
+            max-width: 600px;
+            animation: fadeUp 0.8s ease forwards;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(233, 69, 96, 0.12);
+            color: var(--accent);
+            border: 1px solid rgba(233, 69, 96, 0.25);
+            padding: 0.4rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.2rem;
+            color: white;
+            line-height: 1.15;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        .hero h1 span { color: var(--accent); }
+
+        .hero p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn-primary-custom {
+            background: var(--accent);
+            color: white;
+            padding: 1rem 2.4rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            display: inline-block;
+            transition: var(--transition);
+            border: none;
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-primary-custom:hover {
+            background: #c73652;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.5);
+        }
+
+        .btn-outline-custom {
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            padding: 1rem 2.4rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            display: inline-block;
+            transition: var(--transition);
+            margin-left: 1.2rem;
+        }
+
+        .btn-outline-custom:hover {
+            border-color: white;
+            color: var(--primary);
+            background: white;
+            transform: translateY(-3px);
+        }
+
+        /* HERO DASHBOARD VISUAL */
+        .hero-visual {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+            animation: fadeUp 1.2s ease forwards;
+        }
+
+        .hero-art-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 3rem;
+            border-radius: 28px;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.45);
+            width: 100%;
+            max-width: 460px;
+            position: relative;
+        }
+
+        .hero-art-badge {
+            background: #4cd137;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            position: absolute;
+            top: 32px;
+            left: 30px;
+            box-shadow: 0 0 15px #4cd137;
+        }
+
+        .hero-art-line {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            margin-bottom: 1.2rem;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* FLOATING STATS CARD SECTION */
+        .stats-wrapper {
+            max-width: 1100px;
+            margin: -5rem auto 0 auto;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stats-card {
+            background: white;
+            padding: 3rem 2rem;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(26, 26, 46, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .stat-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 20%;
+            height: 60%;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, #eef0f3, transparent);
+        }
+
+        .stat-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.2rem;
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-item p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0;
+        }
+
+        /* FEATURES / WHY US SECTION */
+        .features {
+            padding: 10rem 2rem 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        .section-label {
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            line-height: 1.2;
+        }
+
+        .section-subtitle {
+            color: var(--muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem 2.5rem;
+            height: 100%;
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            box-shadow: var(--card-shadow);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px rgba(26, 26, 46, 0.12);
+            border-color: rgba(233, 69, 96, 0.15);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(233, 69, 96, 0.07);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            font-size: 1.6rem;
+            color: var(--accent);
+            transition: var(--transition);
+        }
+
+        .feature-card:hover .feature-icon {
+            background: var(--accent);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .feature-card h5 {
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* ABOUT US SECTION */
+        .about-section {
+            padding: 6rem 2rem;
+            background: white;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+        .about-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 4rem;
+        }
+        .about-text { flex: 1; }
+        .about-text p { color: var(--muted); font-size: 1.1rem; line-height: 1.8; margin-bottom: 1.5rem; }
+        .about-image-box {
+            flex: 1; display: flex; gap: 1rem; justify-content: center;
+        }
+        .about-stat-box {
+            background: var(--light); border-left: 4px solid var(--accent);
+            padding: 2rem; border-radius: 16px; width: 100%; max-width: 240px;
+            box-shadow: var(--card-shadow);
+        }
+        .about-stat-box h4 { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--primary); font-weight: 700; }
+        .about-stat-box p { font-size: 0.9rem; color: var(--muted); margin: 0; font-weight: 500; }
+
+        /* CONTACT US SECTION */
+        .contact-section {
+            padding: 8rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .contact-grid {
+            display: grid; grid-template-columns: 1fr 1.5fr; gap: 4rem; margin-top: 3rem;
+        }
+        .contact-info-card {
+            background: var(--primary); color: white; padding: 3rem; border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(26,26,46,0.15); display: flex; flex-direction: column; gap: 2rem;
+        }
+        .contact-info-item { display: flex; align-items: center; gap: 1.2rem; }
+        .contact-info-item i { font-size: 1.5rem; color: var(--accent); background: rgba(255,255,255,0.05); padding: 0.8rem; border-radius: 12px; }
+        .contact-info-item h6 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+        .contact-info-item p { margin: 0; color: rgba(255,255,255,0.6); font-size: 0.95rem; }
+        
+        .contact-form-box { background: white; padding: 3rem; border-radius: 24px; box-shadow: var(--card-shadow); border: 1px solid rgba(0,0,0,0.02); }
+        .contact-form-box input, .contact-form-box textarea {
+            width: 100%; padding: 1rem 1.2rem; border: 1px solid rgba(0,0,0,0.08); border-radius: 12px;
+            font-family: 'DM Sans', sans-serif; background: var(--light); transition: var(--transition); outline: none; margin-bottom: 1.5rem;
+        }
+        .contact-form-box input:focus, .contact-form-box textarea:focus { border-color: var(--accent); background: white; box-shadow: 0 0 0 4px rgba(233,69,96,0.1); }
+        
+        /* ALERTE DE SÉCURITÉ DU FORMULAIRE DE CONTACT */
+        .contact-alert { padding: 1rem; border-radius: 12px; font-size: 0.95rem; font-weight: 500; margin-top: 1rem; display: none; }
+        .contact-alert-success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        .contact-alert-error { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+
+        .btn-send { width: 100%; padding: 1rem; border-radius: 50px; background: var(--accent); color: white; font-weight: 700; border: none; box-shadow: 0 5px 15px rgba(233, 69, 96, 0.3); transition: var(--transition); }
+        .btn-send:hover { background: #c73652; transform: translateY(-2px); }
+
+        /* CALL TO ACTION (CTA) */
+        .cta {
+            background: linear-gradient(135deg, #1a1a2e 0%, #111122 100%);
+            padding: 8rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(233, 69, 96, 0.15) 0%, transparent 65%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+        }
+
+        .cta-content { position: relative; z-index: 2; max-width: 600px; margin: 0 auto; }
+        .cta h2 { font-family: 'Playfair Display', serif; font-size: 3.5rem; color: white; font-weight: 700; margin-bottom: 1.2rem; }
+        .cta p { color: rgba(255, 255, 255, 0.65); font-size: 1.15rem; margin-bottom: 3rem; }
+
+        .btn-google {
+            background: white; color: var(--primary); padding: 1rem 2.5rem; border-radius: 50px;
+            text-decoration: none; font-weight: 700; font-size: 1rem; display: inline-flex;
+            align-items: center; gap: 0.75rem; transition: var(--transition); box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .btn-google:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(255,255,255,0.15); background: var(--light); color: var(--primary); }
+
+        @media (max-width: 992px) {
+            .hero { padding: 4rem 1rem 6rem 1rem; }
+            .hero-container { flex-direction: column; text-align: center; gap: 3rem; }
+            .hero h1 { font-size: 3rem; }
+            .hero-visual { display: none; }
+            .stats-card { flex-direction: column; gap: 3rem; padding: 3rem 1.5rem; }
+            .stat-item:not(:last-child)::after { display: none; }
+            .about-container { flex-direction: column; text-align: center; }
+            .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .features { padding: 7rem 1rem 3rem 1rem; }
+            .section-title { font-size: 2.4rem; }
+            .cta h2 { font-size: 2.6rem; }
+        }
+        footer { background: #0f0f1a; color: rgba(255, 255, 255, 0.4); text-align: center; padding: 2.5rem 2rem; font-size: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.03); width: 100%; }
+        footer span { color: var(--accent); font-weight: 500; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="{{ url_for('main.home') }}" class="nav-logo">Tutor<span>Book</span></a>
+        <div class="nav-links">
+            
+            {% if session.get('user') %}
+                {% if session['user'].get('role') == 'admin' %}
+                    <a href="{{ url_for('admin.get_admin_page') }}">Tutors Management</a>
+                    <a href="{{ url_for('booking.admin_dashboard') }}">Bookings Dashboard</a>
+                
+                {% else %}
+                    <!-- 👤 ÉTUDIANT CONNECTÉ : Ajout de l'onglet My Bookings dans la Navbar -->
+                    <a href="{{ url_for('tutor.get_tutors_page') }}">Tutors</a>
+                    <a href="{{ url_for('booking.get_bookings_page') }}">Book</a>
+                    <a href="{{ url_for('booking.get_my_bookings_page') }}">My Bookings</a>
+                    <a href="{{ url_for('admin.get_admin_page') }}">Payment</a>
+                    <a href="#about">About Us</a>
+                    <a href="#contact">Contact Us</a>
+                {% endif %}
+
+                <div class="dropdown user-dropdown">
+                    <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i> {{ session['user']['name'] }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><span class="dropdown-role-text">ROLE: {{ session['user']['role']|upper }}</span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                    </ul>
+                </div>
+
+            {% else %}
+                <a href="{{ url_for('tutor.get_tutors_page') }}">Tutors</a>
+                <a href="{{ url_for('booking.get_bookings_page') }}">Book</a>
+                <a href="#about">About Us</a>
+                <a href="#contact">Contact Us</a>
+                
+                <a href="{{ url_for('auth.show_register') }}" class="btn-nav" style="background: transparent; border: 1px solid var(--accent); color: white; margin-left: 2.2rem; box-shadow: none;">
+                    Register
+                </a>
+                <a href="{{ url_for('auth.show_login') }}" class="btn-nav" style="margin-left: 0.8rem;">
+                    Login
+                </a>
+            {% endif %}
+            
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-tag"><i class="bi bi-stars"></i> Smart Tutoring Platform</div>
+                <h1>Learn Faster.<br>With the <span>Right</span> Tutor.</h1>
+                <p>Browse expert tutors, book sessions instantly, and pay securely — all in one centralized space built for progress.</p>
+                <div class="hero-action-btns">
+                    <a href="{{ url_for('tutor.get_tutors_page') }}" class="btn-primary-custom">Find a Tutor</a>
+                    <a href="{{ url_for('auth.show_register') }}" class="btn-outline-custom">Get Started</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-art-card">
+                    <div class="hero-art-badge"></div>
+                    <div class="hero-art-line" style="width: 35%; background: var(--accent); height: 8px;"></div>
+                    <div class="hero-art-line" style="width: 90%;"></div>
+                    <div class="hero-art-line" style="width: 75%;"></div>
+                    <div class="hero-art-line" style="width: 50%; margin-bottom: 3rem;"></div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span style="color: rgba(255,255,255,0.35); font-size: 0.85rem; font-weight: 500;">System Active</span>
+                        <span style="color: #4cd137; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.5px;">● 100% UP</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="stats-wrapper">
+        <div class="stats-card">
+            <div class="stat-item"><h3>50+</h3><p>Expert Tutors</p></div>
+            <div class="stat-item"><h3>200+</h3><p>Sessions Booked</p></div>
+            <div class="stat-item"><h3>3</h3><p>Core Subjects</p></div>
+            <div class="stat-item"><h3>100%</h3><p>Secure Payments</p></div>
+        </div>
+    </div>
+
+    <section class="features">
+        <div class="section-header">
+            <div class="section-label">Why TutorBook</div>
+            <div class="section-title">Everything you need<br>to learn better.</div>
+            <p class="section-subtitle">A modern, seamless ecosystem meticulously structured to bring real results to ambitious students.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-person-check-fill"></i></div>
+                    <h5>Verified Tutors</h5>
+                    <p>Every single educator undergoes structural review and manual credentials validation before hosting sessions.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-calendar2-heart-fill"></i></div>
+                    <h5>Instant Booking</h5>
+                    <p>Check true availability graphs and lock your live session within 2 clicks. Zero email delays.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-shield-lock-fill"></i></div>
+                    <h5>Secure Infrastructure</h5>
+                    <p>Complete encrypted checkout paths supported natively by Stripe tokenization pipelines.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about-section">
+        <div class="about-container">
+            <div class="about-text">
+                <div class="section-label">About Our Mission</div>
+                <h2 class="section-title" style="text-align: left;">Bridging Ambition<br>With Expert Knowledge.</h2>
+                <p>TutorBook was founded to dismantle traditional academic boundaries. We believe that direct, high-impact mentorship is the definitive accelerator for modern students aiming for elite technical proficiency.</p>
+                <p>By connecting verified academic minds with active learners under a seamless serverless architecture, we build the fast track to conceptual success.</p>
+            </div>
+            <div class="about-image-box">
+                <div class="about-stat-box"><h4>98%</h4><p>Success Rate reported by computer engineering peers.</p></div>
+                <div class="about-stat-box" style="margin-top: 2rem;"><h4>24/7</h4><p>Automated cloud sync and live workspace booking.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact-section">
+        <div class="section-header">
+            <div class="section-label">Get In Touch</div>
+            <h2 class="section-title">We are here to support<br>your academic path.</h2>
+            <p class="section-subtitle">Have questions about corporate booking pipelines or tutor validations? Drop us a prompt entry.</p>
+        </div>
+
+        <div class="contact-grid">
+            <div class="contact-info-card">
+                <h4 style="font-family:'Playfair Display', serif; font-weight:700;">Contact Info</h4>
+                <div class="contact-info-item">
+                    <i class="bi bi-envelope-at-fill"></i>
+                    <div><h6>Email Us</h6><p>bouchra.hanin1912@gmail.com</p></div>
+                </div>
+                <div class="contact-info-item">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <div><h6>HQ Location</h6><p>Yalova University Campus, Tech Labs</p></div>
+                </div>
+                <div class="contact-info-item">
+                    <i class="bi bi-cpu-fill"></i>
+                    <div><h6>Engine Platform</h6><p>Flask Server v3.10 Pipeline</p></div>
+                </div>
+            </div>
+
+            <div class="contact-form-box">
+                <form onsubmit="submitContactForm(event)">
+                    <input id="contact_name" type="text" placeholder="Your Full Name" required>
+                    <input id="contact_email" type="email" placeholder="Your Active Email Address" required>
+                    <textarea id="contact_message" rows="4" placeholder="How can our technical team assist you?" required></textarea>
+                    <button type="submit" class="btn-send">
+                        <i class="bi bi-send-fill"></i> Dispatch Message
+                    </button>
+                    <div id="contactAlert" class="contact-alert"></div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <div class="cta-content">
+            <h2>Ready to start learning?</h2>
+            <p>Join hundreds of tech students and accelerate your educational target today.</p>
+            <a href="{{ url_for('auth.show_login') }}" class="btn-google"><i class="bi bi-google"></i> Continue with Google</a>
+        </div>
+    </section>
+
+    <footer><p>© 2026 <span>TutorBook</span> — Engineered with Flask & ❤️</p></footer>
+
+    <script>
+    function submitContactForm(event) {
+        event.preventDefault(); 
+        
+        let nameField = document.getElementById("contact_name");
+        let emailField = document.getElementById("contact_email");
+        let messageField = document.getElementById("contact_message");
+        let alertBox = document.getElementById("contactAlert");
+
+        fetch("http://127.0.0.1:5000/api/contact", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name: nameField.value,
+                email: emailField.value,
+                message: messageField.value
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            alertBox.style.display = "block";
+            if(data.message) {
+                alertBox.className = "contact-alert contact-alert-success";
+                alertBox.textContent = "✓ " + data.message;
+                nameField.value = "";
+                emailField.value = "";
+                messageField.value = "";
+            } else {
+                alertBox.className = "contact-alert contact-alert-error";
+                alertBox.textContent = "✕ " + (data.error || "An error occurred.");
+            }
+        })
+        .catch(err => {
+            console.error("Contact pipeline broken:", err);
+            alertBox.style.display = "block";
+            alertBox.className = "contact-alert contact-alert-error";
+            alertBox.textContent = "✕ Unable to reach the server framework pipeline.";
+        });
+    }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

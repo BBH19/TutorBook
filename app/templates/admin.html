@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutors Management — Admin TutorBook</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+        :root {
+        --primary: #1a1a2e;
+        --accent: #e94560;
+        --light: #f8f9fa;
+        --muted: #6c757d;
+        --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --danger: #dc3545;
+        --edit-blue: #4f46e5;}
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--light); color: var(--primary); min-height: 100vh; display: flex; flex-direction: column; }
+
+
+        /* NAVBAR PREMIUM GHOST */
+
+        nav {
+        background: rgba(26, 26, 46, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;
+        position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .nav-logo { font-family: 'Playfair Display', serif; color: white; font-size: 1.6rem; text-decoration: none; font-weight: 700; }
+        .nav-logo span { color: var(--accent); }
+        .nav-links { display: flex; align-items: center; }
+        .nav-links a { color: rgba(255, 255, 255, 0.8); text-decoration: none; margin-left: 2.2rem; font-size: 0.95rem; font-weight: 500; transition: var(--transition); }
+        .nav-links a:hover { color: var(--accent); }
+        .nav-links a.active { color: var(--accent); font-weight: 700; }
+
+    
+        .user-dropdown .dropdown-toggle {
+        background: rgba(255, 255, 255, 0.08);
+        color: white !important;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 0.5rem 1.2rem;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-left: 2.2rem; }
+
+
+        .user-dropdown .dropdown-toggle:hover, .user-dropdown .dropdown-toggle:focus {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: var(--accent);}
+
+
+        .user-dropdown .dropdown-menu {
+        background: #161623;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        margin-top: 0.5rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        padding: 0.5rem 0;
+        overflow: hidden;
+        min-width: 160px;}
+
+        .user-dropdown .dropdown-role-text {
+        color: rgba(255, 255, 255, 0.6) !important;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        padding: 0.5rem 1.2rem;
+        display: block;}
+
+        .user-dropdown .dropdown-item {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.9rem;
+        padding: 0.7rem 1.2rem;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;}
+
+
+
+        .user-dropdown .dropdown-item:hover {
+        background: var(--accent) !important;
+        color: white !important;
+        }
+
+
+
+        .user-dropdown .dropdown-divider {
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        margin: 0.4rem 0;
+        }
+
+        .page-header { background: linear-gradient(135deg, #1a1a2e 0%, #161623 100%); padding: 4rem 3rem 5rem; text-align: center; }
+        .page-header h1 { font-family: 'Playfair Display', serif; color: white; font-size: 3rem; font-weight: 700; }
+        .page-header p { color: rgba(255,255,255,0.6); margin-top: 0.75rem; font-size: 1.1rem; }
+        .main-content { padding: 4rem 2rem; max-width: 1200px; margin: 0 auto; flex: 1; width: 100%; }
+        .section-card { background: white; border-radius: 20px; padding: 2.5rem; margin-bottom: 2.5rem; border: 1px solid rgba(0, 0, 0, 0.03); box-shadow: var(--card-shadow); }
+        .section-card h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 1.8rem; display: flex; align-items: center; gap: 0.75rem; }
+        .section-card h3 i { color: var(--accent); }
+
+
+        /* GRID MANAGEMENT CARDS ÉLARGIES */
+
+        #tutorList { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 2rem; padding: 0; }
+        #tutorList li {
+        background: white; border-radius: 20px; padding: 2rem;
+        border: 1px solid rgba(0, 0, 0, 0.05); display: flex; flex-direction: column;
+        justify-content: space-between; gap: 1.5rem; transition: var(--transition);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.02);}
+
+        #tutorList li:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(26, 26, 46, 0.08); }
+        .tutor-info { display: flex; gap: 1.2rem; }
+        .tutor-info::before { content: '👤'; font-size: 2rem; background: rgba(233, 69, 96, 0.06); padding: 0.8rem; border-radius: 16px; height: fit-content; }
+        .tutor-id-badge { background: var(--primary); color: white; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; display: inline-block; margin-bottom: 0.5rem; }
+        .tutor-name { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+        .tutor-subject { color: var(--muted); font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .tutor-desc { margin-top: 0.8rem; color: #555; font-size: 0.95rem; line-height: 1.6; font-weight: 400; }
+        .tutor-desc {
+            display: -webkit-box;
+            -webkit-line-clamp: 3; 
+            line-clamp: 3; /* Standard property for compatibility */
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .tutor-price { font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-top: 0.5rem; display: block; }
+        .btn-delete { background: #fff5f5; color: var(--danger); border: 1px solid #fed7d7; border-radius: 50px; padding: 0.7rem 1.5rem; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: var(--transition); width: 100%; text-align: center; }
+        .btn-delete:hover { background: var(--danger); color: white; box-shadow: 0 5px 15px rgba(220, 53, 69, 0.25); }
+
+        /* NOUVEAU STYLE EDIT */
+        .btn-edit { background: #eef2ff; color: var(--edit-blue); border: 1px solid #c7d2fe; border-radius: 50px; padding: 0.7rem 1.5rem; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: var(--transition); width: 100%; text-align: center; margin-bottom: 0.5rem; }
+        .btn-edit:hover { background: var(--edit-blue); color: white; box-shadow: 0 5px 15px rgba(79, 70, 229, 0.25); }
+
+
+        /* FORM CONTROLS MODIFIÉS */
+
+        .form-group-custom { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 1.2rem; }
+        .form-row-full { width: 100%; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.4rem; }
+
+
+        input, textarea { width: 100%; padding: 1rem 1.2rem; border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; font-family: 'DM Sans', sans-serif; background: var(--light); outline: none; transition: var(--transition); font-size: 0.95rem; }
+        input:focus, textarea:focus { border-color: var(--primary); background: white; }
+
+        textarea { resize: vertical; min-height: 100px; }
+        input.is-invalid, textarea.is-invalid { border-color: var(--danger) !important; background-color: #fff5f5; }
+        input.is-invalid:focus, textarea.is-invalid:focus { box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.15); }
+        .error-message { color: var(--danger); font-size: 0.8rem; font-weight: 500; display: none; padding-left: 0.2rem; }
+        .btn-add { padding: 1rem 2.5rem; border: none; border-radius: 50px; font-weight: 700; background: var(--accent); color: white; box-shadow: 0 5px 15px rgba(233, 69, 96, 0.3); transition: var(--transition); width: 100%; }
+        .btn-add:hover { background: #c73652; transform: translateY(-2px); }
+        footer { background: #0f0f1a; color: rgba(255, 255, 255, 0.4); text-align: center; padding: 2.5rem 2rem; font-size: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.03); width: 100%; margin-top: auto; }
+        footer span { color: var(--accent); font-weight: 500; }
+
+</style>
+</head>
+<body>
+
+
+
+    <nav>
+
+    <a href="{{ url_for('main.home') }}" class="nav-logo">Tutor<span>Book</span></a>
+
+    <div class="nav-links">
+
+
+    {% if session.get('user') %}
+
+    {% if session['user'].get('role') == 'admin' %}
+
+    <a href="{{ url_for('admin.get_admin_page') }}" class="active">Tutors Management</a>
+
+    <a href="{{ url_for('booking.admin_dashboard') }}">Bookings Dashboard</a>
+
+
+    {% else %}
+
+    <a href="{{ url_for('tutor.get_tutors_page') }}">Tutors</a>
+
+    <a href="{{ url_for('booking.get_bookings_page') }}">Book</a>
+
+    <a href="{{ url_for('main.home') }}#about">About Us</a>
+    <a href="{{ url_for('main.home') }}#contact">Contact Us</a>
+
+    {% endif %}
+
+
+
+    <div class="dropdown user-dropdown">
+
+    <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+
+    <i class="bi bi-person-circle"></i> {{ session['user']['name'] }}
+
+    </button>
+
+    <ul class="dropdown-menu dropdown-menu-end">
+
+    <li><span class="dropdown-role-text">ROLE: {{ session['user']['role']|upper }}</span></li>
+
+    <li><hr class="dropdown-divider"></li>
+
+    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+
+    </ul>
+
+    </div>
+
+
+
+    {% else %}
+
+    <a href="{{ url_for('tutor.get_tutors_page') }}">Tutors</a>
+
+    <a href="{{ url_for('booking.get_bookings_page') }}">Book</a>
+
+    <a href="#about">About Us</a>
+
+    <a href="#contact">Contact Us</a>
+
+
+    <a href="{{ url_for('auth.show_register') }}" class="btn-nav" style="background: transparent; border: 1px solid var(--accent); color: white; margin-left: 2.2rem; box-shadow: none;">
+
+    Register
+
+    </a>
+
+    <a href="{{ url_for('auth.show_login') }}" class="btn-nav" style="margin-left: 0.8rem;">
+
+    Login
+
+    </a>
+
+    {% endif %}
+
+
+    </div>
+
+    </nav>
+
+
+
+<div class="page-header">
+
+<h1>Tutors Catalogue Management</h1>
+
+<p>Add new certified experts to the fleet database or revoke active instructor grants</p>
+
+</div>
+
+
+
+<div class="main-content">
+
+<div class="section-card">
+
+<h3><i class="bi bi-person-plus-fill" id="form-icon"></i> <span id="form-title">Onboard a New Expert</span></h3>
+
+<div class="form-row">
+
+<div class="form-group-custom">
+
+<input id="name" placeholder="Tutor Full Name">
+
+<span class="error-message" id="err_name">This field is required.</span>
+
+</div>
+
+<div class="form-group-custom">
+
+<input id="subject" placeholder="Subject Expertise (e.g. Python)">
+
+<span class="error-message" id="err_subject">Please specify an expertise field.</span>
+
+</div>
+
+<div class="form-group-custom">
+
+<input id="price" placeholder="Hourly Rate ($/hr)" type="number" min="1">
+
+<span class="error-message" id="err_price">Please provide a valid rate greater than 0.</span>
+
+</div>
+
+</div>
+
+<div class="form-row-full">
+
+<textarea id="description" placeholder="Write a short description about this tutor's teaching experience and methods..."></textarea>
+
+<span class="error-message" id="err_description">A brief summary description is required.</span>
+
+</div>
+
+<button class="btn-add" onclick="validateAndSave()" id="btn-add-tutor">
+
+<i class="bi bi-plus-circle-fill"></i> Commit to Database
+
+</button>
+
+</div>
+
+
+
+<div class="section-card">
+
+<h3><i class="bi bi-people-fill"></i> Active Instructors Fleet</h3>
+
+<ul id="tutorList"></ul>
+
+</div>
+
+</div>
+
+
+
+<footer>
+
+<p>© 2026 <span>TutorBook</span> — Engineered with Flask & ❤️</p>
+
+</footer>
+
+
+
+<script>
+let editingId = null;
+
+document.addEventListener("DOMContentLoaded", function() {
+
+loadTutors();
+
+const inputs = ['name', 'subject', 'price', 'description'];
+
+inputs.forEach(id => {
+
+document.getElementById(id).addEventListener('input', function() {
+
+this.classList.remove('is-invalid');
+
+document.getElementById('err_' + id).style.display = 'none';
+
+});
+
+});
+
+});
+
+
+
+function loadTutors() {
+    fetch("http://127.0.0.1:5000/api/tutors")
+    .then(res => res.json())
+    .then(data => {
+        let list = document.getElementById("tutorList");
+        list.innerHTML = "";
+
+        if(data.length === 0) {
+            list.innerHTML = `<p class="text-muted">No instructors available in database storage.</p>`;
+            return;
+        }
+
+        data.forEach(tutor => {
+            let li = document.createElement("li");
+            //let activeDesc = tutor[4] ? tutor[4] : `Experienced specialist in ${tutor[2]}.`; -->
+            
+            let activeDesc = tutor[4] ? tutor[4] : `Experienced specialist in ${tutor[2]}. Offers structured custom sessions tailored for advanced projects and university curriculum reinforcement.`;
+            // On utilise un ID unique pour l'élément afin de récupérer la valeur sans erreur
+            li.innerHTML = `
+                <div class="tutor-info">
+                    <div>
+                        <span class="tutor-id-badge">DATABASE KEY: #${tutor[0]}</span>
+                        <div class="tutor-name">${tutor[1]}</div>
+                        <div class="tutor-subject">${tutor[2]}</div>
+                        <div class="tutor-desc">${activeDesc}</div>
+                        <span class="tutor-price">$${tutor[3]}/hr</span>
+                    </div>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <button class="btn-edit" onclick="editTutor(${tutor[0]}, this)">
+                        <i class="bi bi-pencil-square"></i> Edit
+                    </button>
+                    <button class="btn-delete" onclick="deleteTutor(${tutor[0]})">
+                        <i class="bi bi-trash3-fill"></i> Revoke Grant
+                    </button>
+                </div>
+            `;
+            list.appendChild(li);
+        });
+    });
+}
+
+function editTutor(id, btnElement) {
+    // On cherche l'élément 'li' parent du bouton cliqué
+    const li = btnElement.closest('li');
+    
+    // On extrait les valeurs depuis le DOM
+    const name = li.querySelector('.tutor-name').innerText;
+    const subject = li.querySelector('.tutor-subject').innerText;
+    const priceText = li.querySelector('.tutor-price').innerText;
+    const desc = li.querySelector('.tutor-desc').innerText;
+    
+    // Nettoyage du prix (on enlève le $ et /hr)
+    const price = priceText.replace(/[^0-9.]/g, '');
+
+    // Remplissage du formulaire
+    editingId = id;
+    document.getElementById("name").value = name;
+    document.getElementById("subject").value = subject;
+    document.getElementById("price").value = price;
+    document.getElementById("description").value = desc;
+    
+    // Design feedback
+    document.getElementById("form-title").innerText = "Edit Instructor Info";
+    document.getElementById("btn-add-tutor").innerText = "Save Changes";
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validateAndSave() {
+    const fields = ['name', 'subject', 'price', 'description'];
+    let isFormValid = true;
+    fields.forEach(id => {
+        const input = document.getElementById(id);
+        const errorSpan = document.getElementById('err_' + id);
+        if (!input.value.trim()) { input.classList.add('is-invalid'); errorSpan.style.display = 'block'; isFormValid = false; }
+        else if (id === 'price' && parseFloat(input.value) <= 0) { input.classList.add('is-invalid'); errorSpan.style.display = 'block'; isFormValid = false; }
+    });
+    if (isFormValid) { saveTutor(); }
+}
+
+function saveTutor() {
+    const url = editingId ? `http://127.0.0.1:5000/api/tutors/${editingId}` : "http://127.0.0.1:5000/api/tutors";
+    const method = editingId ? "PUT" : "POST";
+    fetch(url, {
+        method: method,
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            name: document.getElementById("name").value,
+            subject: document.getElementById("subject").value,
+            price: document.getElementById("price").value,
+            description: document.getElementById("description").value.trim()
+        })
+    })
+    .then(() => {
+        document.getElementById("name").value = "";
+        document.getElementById("subject").value = "";
+        document.getElementById("price").value = "";
+        document.getElementById("description").value = "";
+        editingId = null;
+        document.getElementById("form-title").innerText = "Onboard a New Expert";
+        document.getElementById("btn-add-tutor").innerText = "Commit to Database";
+        loadTutors();
+    });
+}
+
+function deleteTutor(id) {
+    if(confirm(`Are you sure you want to completely remove Tutor #${id}?`)) {
+        fetch(`http://127.0.0.1:5000/api/tutors/${id}`, { method: "DELETE" })
+        .then(() => loadTutors());
+    }
+}
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
